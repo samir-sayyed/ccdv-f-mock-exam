@@ -19,7 +19,7 @@ button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.4;cu
 code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}code{background:var(--soft);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
 pre{background:var(--soft);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:0 0 1.2em}
 /* first screen */
-#forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:24px 0 40px}
+#forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:24px 0 40px}
 .form{display:grid;text-align:left;border:0;background:#fff;color:var(--sea);padding:18px 20px}.form:hover:not(:disabled){background:var(--sky)}
 .form b{font-size:26px;font-weight:300}.form i{font-style:normal;font-weight:600;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
 #sheet{display:flex;gap:10px;list-style:none;padding:0;margin:0}#sheet li{display:flex;flex-direction:column}#sheet b{font-size:24px;font-weight:300}#sheet span{font-size:13px;line-height:1.3;flex:1;margin-bottom:10px}
@@ -89,16 +89,22 @@ details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px
 </tbody></table>
 <p style="margin-top:1em">Two facts follow. Scores after the change look lower than the 837 to 970 that was common before it, though the sample is tiny. And old practice banks with 53 questions no longer match the exam.</p></section>
 
-<section class="band tint"><h2>A two-week plan</h2><ol class="steps">
-<li><b>Day 1.</b> Sit Form A without notes. Read the reason for every option, including the ones you got right.</li>
-<li><b>Days 2 to 5.</b> Study the agents and integration domains, which are 37% of the exam. Write a tool loop by hand: parallel calls, errors, stop reasons and streaming.</li>
-<li><b>Days 6 to 8.</b> Prompting, context and cost. Place cache breakpoints in a real request and read the usage numbers.</li>
-<li><b>Days 9 to 11.</b> Claude Code settings, permissions, hooks and headless runs, then a small MCP server over both transports.</li>
-<li><b>Day 12.</b> Build a 30-case evaluation with human labels and check an LLM judge against it.</li>
-<li><b>Day 13.</b> Sit Form B. Aim for 80% or more, and over 70% in every domain. That target is this mock's own margin, not an official number.</li>
-<li><b>Day 14.</b> Review the misses only, and test your computer for the online proctor.</li></ol></section>
+<section class="band tint"><h2>A three-week plan with five forms</h2><ol class="steps">
+<li><b>Day 1.</b> Sit Form A without notes, as a starting point. Read the reason for every option, including the ones you got right.</li>
+<li><b>Days 2 to 5.</b> Study agents and integration, which are 37% of the exam. Write a tool loop by hand: parallel calls, errors, stop reasons and streaming.</li>
+<li><b>Day 6.</b> Sit Form B. Write down the two weakest domains.</li>
+<li><b>Days 7 to 10.</b> Prompting, context, cost and evaluation. Place cache breakpoints in a real request, read the usage numbers, and build a 30-case test with human labels.</li>
+<li><b>Day 11.</b> Sit Form C. Compare its weak domains with those of Form B.</li>
+<li><b>Days 12 to 15.</b> Claude Code settings, permissions, hooks, plugins and headless runs, then a small MCP server over both transports, then security.</li>
+<li><b>Day 16.</b> Sit Form D, and repair only what you missed.</li>
+<li><b>Day 19.</b> Sit Form E in one go, with no notes and no breaks.</li>
+<li><b>Days 20 and 21.</b> Review the misses of all five forms and test your computer for the online proctor.</li></ol>
+<h3 style="margin-top:28px">When you are ready to book</h3>
+<div class="cols"><div><h3>Aim for this</h3><p>At least 80% on your first try of Forms C, D and E, inside 120 minutes, with no domain below 70%. A second try does not count, because you remember the answers.</p></div>
+<div><h3>Explain the misses</h3><p>For each wrong answer, say in one sentence which detail in the scenario decided it. If you cannot, read the linked official page before the next form.</p></div>
+<div><h3>What this cannot promise</h3><p>The target is this mock's own margin. Nobody outside Anthropic knows how raw marks become the scaled score, so passing five forms makes a pass more likely but does not guarantee it.</p></div></div></section>
 
-<section class="band sea"><h2>About this mock</h2><p>The questions are original. They use no recalled or leaked exam content, because candidates sign an agreement not to share it. Answers were checked against the Anthropic, Claude Code and MCP documentation on 18 December 2026. The difficulty is meant to be at or above the real exam, but it has not been measured against it. Anthropic has not reviewed or endorsed this page.</p>
+<section class="band sea"><h2>About this mock</h2><p>The questions are original. They use no recalled or leaked exam content, because candidates sign an agreement not to share it. Answers were checked against the Anthropic, Claude Code and MCP documentation on 18 and 19 December 2026. The difficulty is meant to be at or above the real exam, but it has not been measured against it. Anthropic has not reviewed or endorsed this page.</p>
 <p><a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf">Official exam guide, version 1.1 (PDF)</a></p></section>
 </main>
 

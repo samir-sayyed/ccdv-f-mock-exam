@@ -90,7 +90,7 @@ if (typeof document !== 'undefined') {
     const ok = qs.filter(q => Core.correct(q, S.ans[q.id])).length, used = Math.round((S.end - S.start) / 1000);
     view('result');
     $('score').textContent = `${ok} of ${qs.length}`;
-    $('scoreNote').textContent = `Form ${form}, ${Math.round(ok / qs.length * 100)}% correct in ${Math.floor(used / 60)} min ${used % 60} s. ${ok / qs.length >= .8 ? 'This is a comfortable margin on hard practice items.' : ok / qs.length >= .7 ? 'You are close. Repair the two weakest domains before you book.' : 'Study the weakest domains first, then sit the other form.'} The official pass mark is 720 on a scale of 100 to 1,000. Anthropic does not publish how raw marks convert to that scale, so this is not a pass prediction.`;
+    $('scoreNote').textContent = `Form ${form}, ${Math.round(ok / qs.length * 100)}% correct in ${Math.floor(used / 60)} min ${used % 60} s. ${ok / qs.length >= .8 ? 'This is a comfortable margin on hard practice items.' : ok / qs.length >= .7 ? 'You are close. Repair the two weakest domains before you book.' : 'Study the weakest domains first, then sit another form.'} The official pass mark is 720 on a scale of 100 to 1,000. Anthropic does not publish how raw marks convert to that scale, so this is not a pass prediction.`;
     $('doms').innerHTML = Core.byDomain(qs, S.ans).map((r, i) => ({ ...r, i, p: r.ok / r.n })).sort((a, b) => a.p - b.p)
       .map(r => `<button data-dom="${r.i + 1}" aria-pressed="${onlyDomain === r.i + 1}"><span>${D.domains[r.i].name}</span><em>${r.ok} of ${r.n}</em><u><s style="width:${r.p * 100}%"></s></u></button>`).join('');
     list();

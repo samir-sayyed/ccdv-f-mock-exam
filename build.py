@@ -72,6 +72,47 @@ SOURCES = {
     "mcp_auth": ("MCP authorization", M + "specification/2026-07-28/basic/authorization"),
     "mcp_tools": ("MCP tools", M + "specification/2026-07-28/server/tools"),
     "mcp_security": ("MCP security best practices", M + "docs/tutorials/security/security_best_practices"),
+    "aws_platform": ("Claude Platform on AWS", P + "build-with-claude/claude-platform-on-aws"),
+    "bedrock": ("Claude in Amazon Bedrock", P + "build-with-claude/claude-in-amazon-bedrock"),
+    "vertex": ("Claude on Google Cloud", P + "build-with-claude/claude-on-vertex-ai"),
+    "managed_sessions": ("Managed Agents sessions", P + "managed-agents/sessions"),
+    "managed_env": ("Managed Agents environments", P + "managed-agents/environments"),
+    "managed_events": ("Managed Agents event stream", P + "managed-agents/events-and-streaming"),
+    "vaults": ("Managed Agents vaults", P + "managed-agents/vaults"),
+    "pdf": ("PDF support", P + "build-with-claude/pdf-support"),
+    "eager": ("Fine-grained tool streaming", P + "agents-and-tools/tool-use/fine-grained-tool-streaming"),
+    "search_results": ("Search results", P + "build-with-claude/search-results"),
+    "mid_system": ("Mid-conversation system messages", P + "build-with-claude/mid-conversation-system-messages"),
+    "web_search": ("Web search tool", P + "agents-and-tools/tool-use/web-search-tool"),
+    "code_exec": ("Code execution tool", P + "agents-and-tools/tool-use/code-execution-tool"),
+    "memory_tool": ("Memory tool", P + "agents-and-tools/tool-use/memory-tool"),
+    "programmatic": ("Programmatic tool calling", P + "agents-and-tools/tool-use/programmatic-tool-calling"),
+    "strict": ("Strict tool use", P + "agents-and-tools/tool-use/strict-tool-use"),
+    "messages": ("Working with messages", P + "build-with-claude/working-with-messages"),
+    "thinking": ("Thinking", P + "build-with-claude/thinking"),
+    "wif": ("Workload identity federation", P + "manage-claude/workload-identity-federation"),
+    "usage_api": ("Usage and cost API", P + "manage-claude/usage-cost-api"),
+    "prompt_leak": ("Reduce prompt leak", P + "test-and-evaluate/strengthen-guardrails/reduce-prompt-leak"),
+    "deprecations": ("Model deprecations", P + "about-claude/model-deprecations"),
+    "sdk_input": ("Agent SDK approvals and user input", C + "agent-sdk/user-input"),
+    "sdk_streaming": ("Agent SDK streaming input", C + "agent-sdk/streaming-vs-single-mode"),
+    "sdk_structured": ("Agent SDK structured outputs", C + "agent-sdk/structured-outputs"),
+    "sdk_mcp": ("MCP in the Agent SDK", C + "agent-sdk/mcp"),
+    "sdk_prompt": ("Agent SDK system prompts", C + "agent-sdk/modifying-system-prompts"),
+    "sdk_hosting": ("Hosting the Agent SDK", C + "agent-sdk/hosting"),
+    "sdk_secure": ("Securely deploying agents", C + "agent-sdk/secure-deployment"),
+    "sdk_cost": ("Agent SDK cost tracking", C + "agent-sdk/cost-tracking"),
+    "remote": ("Remote Control", C + "remote-control"),
+    "cloud": ("Claude Code in the cloud", C + "claude-code-on-the-web"),
+    "managed_settings": ("Managed settings", C + "managed-settings"),
+    "plugin_deps": ("Plugin dependencies", C + "plugin-dependencies"),
+    "cli": ("CLI reference", C + "cli-reference"),
+    "best_practices": ("Claude Code best practices", C + "best-practices"),
+    "commands": ("Commands", C + "commands"),
+    "output_styles": ("Output styles", C + "output-styles"),
+    "cc_costs": ("Manage Claude Code costs", C + "costs"),
+    "sandboxing": ("Sandboxing", C + "sandboxing"),
+    "mcp_http": ("MCP transports overview", M + "specification/2026-07-28/basic/transports"),
 }
 DOMAINS = [  # name, official weight, items in a 70-item form, skills in guide order
     ("Agents and Workflows", 17, 12, ["Architecture and Runtime Selection", "Agent SDK Construction and Hooks", "Agent Pattern Diagnosis"]),
@@ -161,6 +202,15 @@ def check(form, qs):
         bad.append(f"mean length of right/wrong options {ratio:.3f}")
     if longest > .36 * s or shortest > .36 * s:
         bad.append(f"key is longest in {longest}, shortest in {shortest} of {s}")
+    # Guessing by wording alone must stay near chance (.25).
+    for cue in (r"because|so that", r", and ", r"and then|as a result"):
+        for want in (True, False):
+            hit = 0
+            for x in (x for x in qs if x["select"] == 1):
+                pool = [a for a in x["options"] if bool(re.search(cue, a["t"])) is want] or x["options"]
+                hit += sum(a["ok"] for a in pool) / len(pool)
+            if hit / s > .36:
+                bad.append(f"options {'with' if want else 'without'} /{cue}/ are right too often: {hit / s:.2f}")
     pos = Counter(next(i for i, a in enumerate(x["options"]) if a["ok"]) for x in qs if x["select"] == 1)
     print(f"Form {form}: {len(qs)} items, {len(qs) - s} select-two, {sum(bool(x['code']) for x in qs)} with code or data; "
           f"keys {[pos[i] for i in range(4)]}; right/wrong length {ratio:.3f}; key longest {longest}, shortest {shortest} of {s}; "
