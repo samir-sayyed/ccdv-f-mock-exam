@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude developer mock exam</title>
+<meta name="claude:search" content="A timed practice exam for the Claude Certified Developer Foundations certification (CCDV-F), written for the December 2026 guide. You sit a 70-question form in 120 minutes, flag questions, submit, and read why each option is right or wrong. It also has a preparation guide on the new syllabus, how questions are built and what candidates report. Deep blue page with a sky blue answer sheet. Also called a mock test or practice test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#fff,#081b2f);--ink:light-dark(#0a2540,#eaf4fc);--soft:light-dark(#e4f3fd,#12324f);--line:light-dark(#9db4c8,#3d5f7e);--quiet:light-dark(#42586e,#a9c1d6);--bad:light-dark(#b3174b,#ff8fb0);--good:light-dark(#0b5c8f,#8fd3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;line-height:1.08;margin:0 0 .5em;text-wrap:balance}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:18px;margin:0 0 .3em}
+p{margin:0 0 1em;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 18px;cursor:pointer}
+button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}.main:hover:not(:disabled){background:var(--ink);opacity:.88}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px,calc((100% - 1160px)/2))}.tint{background:var(--soft)}
+.sea{background:var(--sea);color:#fff}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}code{background:var(--soft);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:0 0 1.2em}
+/* first screen */
+#forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:24px 0 40px}
+.form{display:grid;text-align:left;border:0;background:#fff;color:var(--sea);padding:18px 20px}.form:hover:not(:disabled){background:var(--sky)}
+.form b{font-size:26px;font-weight:300}.form i{font-style:normal;font-weight:600;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
+#sheet{display:flex;gap:10px;list-style:none;padding:0;margin:0}#sheet li{display:flex;flex-direction:column}#sheet b{font-size:24px;font-weight:300}#sheet span{font-size:13px;line-height:1.3;flex:1;margin-bottom:10px}
+#sheet i{display:grid;grid-template-columns:repeat(auto-fill,18px);gap:7px;align-content:start}#sheet u{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sky)}#sheet li:nth-child(odd) u{background:var(--sky)}#sheet li:nth-child(2) u{background:var(--pink);border-color:var(--pink)}
+/* guide */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}.cols p{margin-bottom:.4em}
+.shift{display:grid;gap:10px}.shift div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 16px;align-items:center}.shift u{display:block;height:14px;text-decoration:none;background:var(--line);margin:2px 0;white-space:nowrap;font-size:13px;line-height:14px}.shift u+u{background:var(--pink)}.shift u span{position:relative;left:calc(100% + 8px);color:var(--ink)}.shift .bars{padding-right:56px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+.steps{padding-left:1.3em;max-width:75ch}.steps li{margin-bottom:.6em}
+/* exam */
+#bar{position:sticky;top:0;z-index:2;background:var(--sea);color:#fff;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px max(5vw,16px,calc((100% - 1160px)/2))}#bar button{border-color:#ffffff80}#bar button:hover{background:#ffffff22}
+#clock{font-size:22px;font-variant-numeric:tabular-nums;margin-left:auto}#clock.low{background:var(--pink);color:#0a2540;padding:0 10px;border-radius:4px}
+.sit{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}@media(min-width:1000px){.sit{grid-template-columns:minmax(0,1fr) 250px}}
+#stem{font-size:18px;outline:0;max-width:72ch}#pick{font-weight:600;margin-bottom:.6em}
+fieldset{border:0;padding:0;margin:0 0 22px;max-width:80ch}legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#opts label{display:grid;grid-template-columns:22px 22px minmax(0,1fr);gap:10px;padding:14px;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;cursor:pointer}#opts label:hover{background:var(--soft)}#opts label:has(:checked){background:var(--soft);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#opts input{width:20px;height:20px;margin:2px 0;accent-color:light-dark(#0a2540,#8fd3ff)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:24px}.grid button{padding:0;font-size:14px}.grid .done{background:var(--ink);color:var(--bg)}.grid .flag{box-shadow:inset 0 -5px 0 var(--pink)}.grid [aria-current]{outline:3px solid var(--pink);outline-offset:1px}
+@media(max-width:999px){aside{display:none}}
+/* results */
+#score{font-size:clamp(52px,10vw,104px);font-weight:300;line-height:1;margin-bottom:.2em}
+#doms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 32px}#doms button{display:grid;grid-template-columns:minmax(0,1fr) auto;border:0;text-align:left;padding:8px 10px}#doms [aria-pressed=true],.row [aria-pressed=true]{background:var(--ink);color:var(--bg)}#doms em{font-style:normal;font-weight:600}#doms u{grid-column:1/-1;height:10px;background:light-dark(#fff,#0a2540);border:1px solid var(--line)}#doms s{display:block;height:100%;background:var(--pink)}
+details{border-bottom:1px solid var(--line)}summary{display:flex;gap:14px;padding:13px 0;cursor:pointer}summary small{display:block;font-size:14px;color:var(--quiet)}.ok{color:var(--good)}.no{color:var(--bad)}summary b{width:3.5em;flex:none}
+details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}details li p{margin:.2em 0}.key{background:var(--soft);border-color:var(--good)}.why{color:var(--quiet)}.clue{border-top:3px solid var(--pink);padding-top:8px}
+@media(max-width:820px){#sheet{display:grid;gap:8px}#sheet li{display:grid;grid-template-columns:52px minmax(0,9em) minmax(0,1fr);gap:8px;align-items:center}#sheet span{margin:0}#sheet i{gap:4px;grid-template-columns:repeat(auto-fill,12px)}#sheet u{width:12px;height:12px}.shift div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}.stack td:nth-child(2)::before{content:"Weight: "}.stack td:nth-child(3)::before{content:"Questions per form: "}}
+@media(prefers-reduced-motion:no-preference){#doms s{transition:width .5s}}
+</style></head><body>
+<div id="bar" hidden><strong id="where"></strong><span id="clock" role="timer" aria-label="Time left"></span><button id="review">Review</button></div>
+
+<main id="home">
+<section class="band sea"><h1>Claude Certified Developer, Foundations: mock exams</h1>
+<p>Each form has 70 scenario questions and one 120-minute clock, like the real sitting. The questions follow the exam guide that took effect on 7 December 2026. This is independent practice, not an Anthropic product.</p>
+<div id="forms"></div>
+<ul id="sheet" aria-label="Questions per domain in each form"></ul></section>
+
+<section class="band"><h2>Before you start</h2><div class="cols">
+<div><h3>The clock does not pause</h3><p>It keeps running if you close the page. Your answers are saved in this browser, and the form is marked when time runs out.</p></div>
+<div><h3>You see no hints</h3><p>Domains and topics stay hidden until you submit. Then you get a score for each domain and a reason for every option.</p></div>
+<div><h3>Every question counts here</h3><p>The real exam has 60 scored and 10 unscored questions, and does not say which is which. This mock marks all 70. A select-two question needs both answers.</p></div>
+</div></section>
+
+<section class="band tint"><h2>The December syllabus moved weight to agents, evaluation and prompting</h2>
+<p>The earlier guide (version 1.0) gave a third of the exam to Applications and Integration. Version 1.1 spreads the weight, raises Claude Code, evaluation and prompting, and no longer lists general software engineering skills or third-party frameworks.</p>
+<div class="shift" id="shift" aria-label="Domain weights before and after 7 December"></div>
+<p style="margin-top:1em">Grey is version 1.0, pink is version 1.1.</p>
+<div class="cols" style="margin-top:24px"><div><h3>Format</h3><p>70 questions in 120 minutes, about 1 minute 43 seconds each. Scaled score from 100 to 1,000, with 720 to pass. The report shows percent correct by domain.</p></div>
+<div><h3>Cost and validity</h3><p>$125 for each attempt, taken online or at a test centre with a proctor. The credential lasts 12 months. There are no prerequisites.</p></div>
+<div><h3>If you fail</h3><p>Wait 14 days before the second attempt, 30 before the third and 90 before the fourth. The limit is four attempts in 12 months.</p></div></div></section>
+
+<section class="band"><h2>What each domain tests</h2><table class="stack"><thead><tr><th>Domain</th><th>Weight</th><th>Questions per form</th><th>Skills in the guide</th></tr></thead><tbody id="skills"></tbody></table></section>
+
+<section class="band tint"><h2>How the questions are built</h2>
+<p>This pattern comes from the three official sample questions and their answer notes. A short scenario hides one deciding detail. The question then asks which change "most directly fixes", "most reliably corrects" or "produces the largest" effect. All four options are real techniques, written at the same length. Only one acts on the cause.</p>
+<h3>Seven kinds of wrong answer</h3><div class="cols" id="traps"></div>
+<h3 style="margin-top:28px">A method that works under time pressure</h3>
+<ol class="steps"><li>Read the last sentence first. "Most directly", "without changing the output" and "guarantee" each remove options.</li><li>Find the evidence: a stop reason, a token count, an exit code, an empty log. It usually rules out two options.</li><li>Name the failing layer: the model, the prompt, the integration code, the configuration or the permissions. Choose the fix in that layer.</li><li>If two options would both work, prefer the one that enforces in code over the one that asks the model, and the smaller change over the larger.</li><li>After two minutes, choose, flag and move on.</li></ol></section>
+
+<section class="band"><h2>What candidates report</h2>
+<p>These are self-reported and come mostly from people who passed, so treat them as hints. Only a few accounts are from after 7 December.</p>
+<table><thead><tr><th>Source</th><th>What they said</th></tr></thead><tbody>
+<tr><td><a href="https://www.certsafari.com/exam-experiences/anthropic/claude-developer-foundations">CertSafari</a>, after 7 December</td><td>Scores of 576, 688, 720 and 738. Questions were long and oddly worded. Several asked for debugging of Python code. The Agent SDK, headless mode, configuration sources, MCP and context optimisation came up. One advised planning double the study time.</td></tr>
+<tr><td><a href="https://anhtrinh.dev/blog/passing-ccdv-f-claude-certified-developer">Anh Trinh</a>, old syllabus, 955</td><td>Every question was a workplace scenario. Claude Code configuration was the hardest part, and the full 120 minutes were used.</td></tr>
+<tr><td><a href="https://dev.to/indiciumai/a-simple-guide-to-passing-the-claude-certified-developer-exam-4g3c">Indicium</a>, old syllabus, 941</td><td>The deciding detail was often in the last line. Pick what a working engineer would ship.</td></tr>
+<tr><td><a href="https://dev.to/piyushsingh_dev/claude-certified-developer-exam-passing-score-syllabus-and-my-5-step-study-plan-1j90">Piyush Singh</a>, old syllabus, 896</td><td>All questions were single choice, of the form "which approach fits, and why".</td></tr>
+<tr><td><a href="https://testengineeringnotes.com/posts/2026-09-16-claude-certs/">Oleksandr Romanov</a>, old syllabus, passed</td><td>Strike out the clearly wrong options first.</td></tr>
+</tbody></table>
+<p style="margin-top:1em">Two facts follow. Scores after the change look lower than the 837 to 970 that was common before it, though the sample is tiny. And old practice banks with 53 questions no longer match the exam.</p></section>
+
+<section class="band tint"><h2>A two-week plan</h2><ol class="steps">
+<li><b>Day 1.</b> Sit Form A without notes. Read the reason for every option, including the ones you got right.</li>
+<li><b>Days 2 to 5.</b> Study the agents and integration domains, which are 37% of the exam. Write a tool loop by hand: parallel calls, errors, stop reasons and streaming.</li>
+<li><b>Days 6 to 8.</b> Prompting, context and cost. Place cache breakpoints in a real request and read the usage numbers.</li>
+<li><b>Days 9 to 11.</b> Claude Code settings, permissions, hooks and headless runs, then a small MCP server over both transports.</li>
+<li><b>Day 12.</b> Build a 30-case evaluation with human labels and check an LLM judge against it.</li>
+<li><b>Day 13.</b> Sit Form B. Aim for 80% or more, and over 70% in every domain. That target is this mock's own margin, not an official number.</li>
+<li><b>Day 14.</b> Review the misses only, and test your computer for the online proctor.</li></ol></section>
+
+<section class="band sea"><h2>About this mock</h2><p>The questions are original. They use no recalled or leaked exam content, because candidates sign an agreement not to share it. Answers were checked against the Anthropic, Claude Code and MCP documentation on 18 December 2026. The difficulty is meant to be at or above the real exam, but it has not been measured against it. Anthropic has not reviewed or endorsed this page.</p>
+<p><a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf">Official exam guide, version 1.1 (PDF)</a></p></section>
+</main>
+
+<main id="sit" class="band" hidden><div class="sit"><div>
+<p id="stem" tabindex="-1"></p><pre id="code"></pre><p id="pick" aria-live="polite"></p>
+<fieldset><legend>Responses</legend><div id="opts"></div></fieldset>
+<div class="row"><button id="prev">Previous</button><button id="next" class="main">Next</button><button id="flag">Flag for review</button></div>
+<p id="saved" hidden style="margin-top:1em">This browser is not saving your answers. Keep this tab open.</p></div>
+<aside><h3>Questions</h3><div class="grid" id="grid"></div><p style="font-size:14px">Filled: answered. Pink line: flagged. Keys A to E choose a response, and the arrow keys move.</p></aside></div></main>
+
+<main id="check" class="band" hidden><h1>Review your answers</h1><p id="left"></p><div class="grid" id="grid2"></div>
+<div class="row"><button id="back">Back to the question</button><button id="submit" class="main">Submit the exam</button></div>
+<div id="sure" hidden><p><b>Submit now?</b> You cannot change answers afterwards.</p><div class="row"><button id="yes" class="main">Yes, submit</button><button id="no">Keep working</button></div></div></main>
+
+<main id="result" hidden><section class="band tint"><h1 id="score"></h1><p id="scoreNote"></p><div id="doms"></div>
+<p style="margin-top:1em">Weakest first. Select a domain to see only its questions.</p>
+<div class="row"><button id="copy">Copy my results</button><button id="again">Sit this form again</button><button id="home1">All forms</button></div>
+<div id="againSure" hidden style="margin-top:14px"><p>This clears the saved answers for this form.</p><div class="row"><button id="againYes" class="main">Clear and go back</button><button id="againNo">Keep them</button></div></div></section>
+<section class="band"><h2>Why each option is right or wrong</h2><div class="row" style="margin-bottom:14px"><button data-show="wrong">Wrong</button><button data-show="flag">Flagged</button><button data-show="all">All</button><span id="count" aria-live="polite"></span></div><div id="answers"></div><button id="home2" style="margin-top:20px">All forms</button></section></main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+/*EXAM_JS*/
+</script>
+<script>{
+const el = document.getElementById('shift'), rows = [['Agents and Workflows',14.7,17],['Applications and Integration',33.1,20],['Claude Code',3.1,8],['Eval, Testing, and Debugging',2.6,10],['Model Selection and Optimization',16.8,12],['Prompt and Context Engineering',11,15],['Security and Safety',8.1,8],['Tools and MCP',10.6,10]];
+el.innerHTML = rows.map(([n, a, b]) => `<div><span>${n}</span><span class="bars"><u style="width:${a * 2.8}%"><span>${a}%</span></u><u style="width:${b * 2.8}%"><span>${b}%</span></u></span></div>`).join('');
+const traps = [['It treats the symptom', 'Raise the token limit when the code never reads the stop reason.'], ['It removes the feature', 'Switch off streaming or parallel calls so that the bug cannot appear.'], ['It retries a permanent fault', 'Add backoff to a request that is malformed and will always fail.'], ['It pulls a real lever on the wrong cause', 'Extend the cache lifetime when the prefix changes on every request.'], ['It uses a weaker layer', 'Add a system prompt rule where a hook, a permission or code must enforce.'], ['It acts too late', 'Filter the output after the data has already left, or check after the write.'], ['It buys capability', 'Move to a larger model or window when the missing piece is information.']];
+document.getElementById('traps').innerHTML = traps.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join('');
+}</script>
+</body></html>
