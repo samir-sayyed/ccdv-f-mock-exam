@@ -29,7 +29,7 @@ if (typeof document !== 'undefined') {
   const L = i => 'ABCDE'[i], mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const skillName = k => D.domains[k[0] - 1].skills[k[2] - 1];
   const store = {
-    key: f => `ccdvf-mock-${f}-${D.version}`,
+    key: f => `ccdvf-mock-${f}-${D.versions[f]}`,
     get(f) { try { const s = JSON.parse(localStorage.getItem(this.key(f))); return Core.valid(s, D.forms[f]) ? s : null; } catch { return null; } },
     set(f, s) { try { s ? localStorage.setItem(this.key(f), JSON.stringify(s)) : localStorage.removeItem(this.key(f)); return true; } catch { return false; } },
   };

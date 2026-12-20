@@ -137,6 +137,27 @@ def load(form):
     return out
 
 
+# Part of the key for saved sittings. Change a form's date whenever its option order changes,
+# or old answers would be marked against the new order.
+VERSIONS = {"A": "2026-12-18"} | dict.fromkeys("BCDE", "2026-12-20")
+
+
+def spread(form, order):
+    """Give every group of eight single-answer questions each key letter twice, with no letter three times in a row."""
+    rng = random.Random(f"ccdvf-spread-{form}")
+    singles, keys = [x for x in order if x["select"] == 1], []
+    while len(keys) < len(singles):
+        block = [0, 1, 2, 3] * (2 if len(singles) - len(keys) > 4 else 1)
+        rng.shuffle(block)
+        run = keys[-2:] + block
+        if not any(a == b == c for a, b, c in zip(run, run[1:], run[2:])):
+            keys += block
+    for x, k in zip(singles, keys):
+        right = next(o for o in x["options"] if o["ok"])
+        x["options"].remove(right)
+        x["options"].insert(k, right)
+
+
 def arrange(form, qs):
     """Balance the key position, then mix the domains. Seeded, so ids and positions are stable between builds."""
     rng = random.Random(f"ccdvf-{form}")
@@ -163,6 +184,8 @@ def arrange(form, qs):
         d = max((d for d in left if left[d] and d != last), key=lambda d: (len(left[d]) / DOMAINS[d - 1][2], rng.random()),
                 default=last)
         order.append(left[d].pop())
+    if form != "A":  # Form A keeps its first order, because it has saved sittings
+        spread(form, order)
     return order
 
 
@@ -211,7 +234,10 @@ def check(form, qs):
                 hit += sum(a["ok"] for a in pool) / len(pool)
             if hit / s > .36:
                 bad.append(f"options {'with' if want else 'without'} /{cue}/ are right too often: {hit / s:.2f}")
-    pos = Counter(next(i for i, a in enumerate(x["options"]) if a["ok"]) for x in qs if x["select"] == 1)
+    seq = [next(i for i, a in enumerate(x["options"]) if a["ok"]) for x in qs if x["select"] == 1]
+    if form != "A" and any(Counter(seq[i:i + 8]) != Counter([0, 1, 2, 3] * 2) for i in range(0, len(seq) - 7, 8)):
+        bad.append("key letters are not spread evenly")
+    pos = Counter(seq)
     print(f"Form {form}: {len(qs)} items, {len(qs) - s} select-two, {sum(bool(x['code']) for x in qs)} with code or data; "
           f"keys {[pos[i] for i in range(4)]}; right/wrong length {ratio:.3f}; key longest {longest}, shortest {shortest} of {s}; "
           f"stem mean {mean([len(x['stem'].split()) for x in qs]):.0f} words, option mean {mean([len(a['t'].split()) for x in qs for a in x['options']]):.0f}")
@@ -225,7 +251,7 @@ for form in sorted({f.name[0].upper() for f in (HERE / "questions").glob("[a-z][
     forms[form] = qs
 if problems:
     sys.exit("\n".join(problems))
-data = dict(version="2026-12-18", minutes=120, domains=[dict(name=n, weight=w, items=i, skills=s) for n, w, i, s in DOMAINS],
+data = dict(versions=VERSIONS, minutes=120, domains=[dict(name=n, weight=w, items=i, skills=s) for n, w, i, s in DOMAINS],
             sources=SOURCES, forms=forms)
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 page = (HERE / "template.html").read_text()
