@@ -35,6 +35,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:t
 .sit{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}@media(min-width:1000px){.sit{grid-template-columns:minmax(0,1fr) 250px}}
 #stem{font-size:18px;outline:0;max-width:72ch}#pick{font-weight:600;margin-bottom:.6em}
 fieldset{border:0;padding:0;margin:0 0 22px;max-width:80ch}legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:480px){#bar{gap:8px}#bar button{padding:8px 10px}#bar strong{font-size:14px;line-height:1.2}#clock{font-size:19px}}
 #opts label{display:grid;grid-template-columns:22px 22px minmax(0,1fr);gap:10px;padding:14px;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;cursor:pointer}#opts label:hover{background:var(--soft)}#opts label:has(:checked){background:var(--soft);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #opts input{width:20px;height:20px;margin:2px 0;accent-color:light-dark(#0a2540,#8fd3ff)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:24px}.grid button{padding:0;font-size:14px}.grid .done{background:var(--ink);color:var(--bg)}.grid .flag{box-shadow:inset 0 -5px 0 var(--pink)}.grid [aria-current]{outline:3px solid var(--pink);outline-offset:1px}
@@ -48,7 +49,7 @@ details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}.stack td:nth-child(2)::before{content:"Weight: "}.stack td:nth-child(3)::before{content:"Questions per form: "}}
 @media(prefers-reduced-motion:no-preference){#doms s{transition:width .5s}}
 </style></head><body>
-<div id="bar" hidden><strong id="where"></strong><span id="clock" role="timer" aria-label="Time left"></span><button id="review">Review</button></div>
+<div id="bar" hidden><strong id="where"></strong><span id="clock" role="timer" aria-label="Time left"></span><button id="pause">Pause</button><button id="review">Review</button></div>
 
 <main id="home">
 <section class="band sea"><h1>Claude Certified Developer, Foundations: mock exams</h1>
@@ -57,7 +58,7 @@ details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px
 <ul id="sheet" aria-label="Questions per domain in each form"></ul></section>
 
 <section class="band"><h2>Before you start</h2><div class="cols">
-<div><h3>The clock does not pause</h3><p>It keeps running if you close the page. Your answers are saved in this browser, and the form is marked when time runs out.</p></div>
+<div><h3>You can pause the clock</h3><p>Select Pause for a break. The questions are hidden until you resume. If you close the page without pausing, the clock keeps running. Your answers are saved in this browser.</p></div>
 <div><h3>You see no hints</h3><p>Domains and topics stay hidden until you submit. Then you get a score for each domain and a reason for every option.</p></div>
 <div><h3>Every question counts here</h3><p>The real exam has 60 scored and 10 unscored questions, and does not say which is which. This mock marks all 70. A select-two question needs both answers.</p></div>
 </div></section>
@@ -97,7 +98,7 @@ details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px
 <li><b>Day 11.</b> Sit Form C. Compare its weak domains with those of Form B.</li>
 <li><b>Days 12 to 15.</b> Claude Code settings, permissions, hooks, plugins and headless runs, then a small MCP server over both transports, then security.</li>
 <li><b>Day 16.</b> Sit Form D, and repair only what you missed.</li>
-<li><b>Day 19.</b> Sit Form E in one go, with no notes and no breaks.</li>
+<li><b>Day 19.</b> Sit Form E in one go, with no notes and no pauses.</li>
 <li><b>Days 20 and 21.</b> Review the misses of all five forms and test your computer for the online proctor.</li></ol>
 <h3 style="margin-top:28px">When you are ready to book</h3>
 <div class="cols"><div><h3>Aim for this</h3><p>At least 80% on your first try of Forms C, D and E, inside 120 minutes, with no domain below 70%. A second try does not count, because you remember the answers.</p></div>
@@ -119,6 +120,9 @@ details ol{list-style:none;padding:0;max-width:80ch}details li{padding:12px 16px
 <div class="row"><button id="back">Back to the question</button><button id="submit" class="main">Submit the exam</button></div>
 <div id="sure" hidden><p><b>Submit now?</b> You cannot change answers afterwards.</p><div class="row"><button id="yes" class="main">Yes, submit</button><button id="no">Keep working</button></div></div></main>
 
+<main id="paused" class="band" hidden><h1>Paused</h1><p id="pausedLeft"></p><p>The questions are hidden during a break. You can close this page and resume later in this browser.</p>
+<div class="row"><button id="resume" class="main">Resume</button><button id="home3">All forms</button></div></main>
+
 <main id="result" hidden><section class="band tint"><h1 id="score"></h1><p id="scoreNote"></p><div id="doms"></div>
 <p style="margin-top:1em">Weakest first. Select a domain to see only its questions.</p>
 <div class="row"><button id="copy">Copy my results</button><button id="again">Sit this form again</button><button id="home1">All forms</button></div>
@@ -136,8 +140,13 @@ const Core = {
     if (a.includes(i)) return a.filter(x => x !== i);
     return a.length < q.select ? [...a, i].sort() : a;
   },
-  left: (s, now = Date.now()) => Math.max(0, Math.ceil((s.deadline - now) / 1000)),
-  valid: (s, qs) => !!s && Number.isFinite(s.start) && s.deadline > s.start && qs[s.at] !== undefined && !!s.ans && Array.isArray(s.flag)
+  left: (s, now = Date.now()) => Math.max(0, Math.ceil((s.deadline - (s.paused || now)) / 1000)),
+  pause: (s, now = Date.now()) => ({ ...s, paused: s.paused || now }),
+  resume(s, now = Date.now()) { // moving both ends keeps the break out of the time left and the time used
+    const gap = s.paused ? now - s.paused : 0;
+    return { ...s, start: s.start + gap, deadline: s.deadline + gap, paused: 0 };
+  },
+  valid: (s, qs) => !!s && Number.isFinite(s.start) && s.deadline > s.start && (!s.paused || Number.isFinite(s.paused)) && qs[s.at] !== undefined && !!s.ans && Array.isArray(s.flag)
     && Object.entries(s.ans).every(([id, a]) => { const q = qs.find(x => x.id === id); return q && Array.isArray(a) && a.length <= q.select && a.every(i => q.options[i]); }),
   byDomain: (qs, ans) => Array.from({ length: 8 }, (_, d) => {
     const list = qs.filter(q => q.domain === d + 1);
@@ -162,7 +171,7 @@ if (typeof document !== 'undefined') {
   const save = () => { $('saved').hidden = store.set(form, S); };
 
   function view(id) {
-    for (const v of ['home', 'sit', 'check', 'result']) $(v).hidden = v !== id;
+    for (const v of ['home', 'sit', 'check', 'paused', 'result']) $(v).hidden = v !== id;
     $('bar').hidden = id !== 'sit' && id !== 'check';
     document.body.classList.toggle('testing', id === 'sit' || id === 'check');
     scrollTo(0, 0);
@@ -172,7 +181,7 @@ if (typeof document !== 'undefined') {
     $('forms').innerHTML = Object.keys(D.forms).map(f => {
       const s = store.get(f), n = D.forms[f].length;
       const note = !s ? 'Not started' : s.end ? `Last score ${D.forms[f].filter(q => Core.correct(q, s.ans[q.id])).length} of ${n}`
-        : Core.left(s) ? `In progress, ${mmss(Core.left(s))} left` : 'Time is up, ready to mark';
+        : Core.left(s) ? `${s.paused ? 'Paused' : 'In progress'}, ${mmss(Core.left(s))} left` : 'Time is up, ready to mark';
       return `<button class="form" data-open="${f}"><b>Form ${f}</b><span>${note}</span><i>${!s ? 'Start the 120 minutes' : s.end ? 'See the results' : 'Resume'}</i></button>`;
     }).join('');
     view('home');
@@ -181,10 +190,11 @@ if (typeof document !== 'undefined') {
     form = f; qs = D.forms[f]; S = store.get(f);
     if (!S) { const now = Date.now(); S = { start: now, deadline: now + D.minutes * 60000, at: 0, ans: {}, flag: [], end: 0 }; save(); }
     if (S.end) return results();
+    if (S.paused) { S = Core.resume(S); save(); }
     Core.left(S) ? question() : finish();
   }
   function tick() {
-    if (!S || S.end) return;
+    if (!S || S.end || S.paused) return;
     const s = Core.left(S);
     $('clock').textContent = mmss(s);
     $('clock').classList.toggle('low', s <= 600);
@@ -213,6 +223,13 @@ if (typeof document !== 'undefined') {
     $('where').textContent = 'Review';
     $('left').textContent = `${qs.length - open} answered, ${open} open, ${S.flag.length} flagged. Select a number to go back to it. After you submit, the answers are shown and the sitting is closed.`;
     $('grid2').innerHTML = cells(); $('sure').hidden = true; $('submit').hidden = false;
+  }
+  function pause() {
+    if (!Core.left(S)) return finish();
+    S = Core.pause(S); save();
+    view('paused');
+    $('pausedLeft').textContent = `Form ${form}, question ${S.at + 1} of ${qs.length}. You have ${mmss(Core.left(S))} left, and the clock has stopped.`;
+    $('resume').focus();
   }
   function finish() { if (!S || S.end) return; S.end = Math.min(Date.now(), S.deadline); save(); results(); }
   function results() {
@@ -254,7 +271,7 @@ if (typeof document !== 'undefined') {
     ({
       prev: () => go(S.at - 1),
       next: () => S.at === qs.length - 1 ? check() : go(S.at + 1),
-      review: check, back: () => question(), home1: home, home2: home,
+      review: check, pause, resume: () => open(form), home3: home, back: () => question(), home1: home, home2: home,
       flag() { const id = qs[S.at].id; S.flag = S.flag.includes(id) ? S.flag.filter(x => x !== id) : [...S.flag, id]; save(); question(); },
       submit() { $('submit').hidden = true; $('sure').hidden = false; $('yes').focus(); }, yes: finish, no: check,
       again() { $('again').hidden = true; $('againSure').hidden = false; }, againNo() { $('again').hidden = false; $('againSure').hidden = true; },
@@ -280,8 +297,8 @@ if (typeof document !== 'undefined') {
   $('skills').innerHTML = D.domains.map(d => `<tr><td>${esc(d.name)}</td><td>${d.weight}%</td><td>${d.items}</td><td>${d.skills.map(esc).join('; ')}</td></tr>`).join('');
   setInterval(tick, 1000);
   home();
-  const live = Object.keys(D.forms).find(f => { const s = store.get(f); return s && !s.end; });
-  if (live) open(live); // a reload returns to the open sitting; the clock has kept running
+  const live = Object.keys(D.forms).find(f => { const s = store.get(f); return s && !s.end && !s.paused; });
+  if (live) open(live); // a reload returns to the open sitting; its clock has kept running. A paused one waits on the first screen
 }
 
 </script>

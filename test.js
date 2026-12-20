@@ -12,5 +12,8 @@ for (const [f, qs] of Object.entries(D.forms)) {
   const s = { start: 1, deadline: 7200001, at: 0, ans: key, flag: [], end: 0 };
   A.equal(C.valid(s, qs), true); A.equal(C.valid({ ...s, at: 70 }, qs), false); A.equal(C.valid({ ...s, ans: { X1: [0] } }, qs), false); A.equal(C.valid({ ...s, ans: { [one.id]: [9] } }, qs), false); A.equal(C.valid(null, qs), false);
   A.equal(C.left(s, 1), 7200); A.equal(C.left(s, 9e9), 0);
+  const p = C.pause(s, 3600001), back = C.resume(p, 9000001);
+  A.equal(C.left(p, 9e9), 3600); A.equal(C.pause(p, 5e6).paused, 3600001); A.equal(C.left(back, 9000001), 3600); A.equal(back.paused, 0); A.equal(C.left(C.resume(p, 5), 5), 3600);
+  A.equal(9000001 - back.start, 3600000); A.deepEqual(back.ans, key); A.equal(C.valid(p, qs), true); A.equal(C.valid({ ...s, paused: 'x' }, qs), false);
   console.log(`Form ${f}: pass`);
 }

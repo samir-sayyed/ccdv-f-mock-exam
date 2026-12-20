@@ -7,8 +7,13 @@ const Core = {
     if (a.includes(i)) return a.filter(x => x !== i);
     return a.length < q.select ? [...a, i].sort() : a;
   },
-  left: (s, now = Date.now()) => Math.max(0, Math.ceil((s.deadline - now) / 1000)),
-  valid: (s, qs) => !!s && Number.isFinite(s.start) && s.deadline > s.start && qs[s.at] !== undefined && !!s.ans && Array.isArray(s.flag)
+  left: (s, now = Date.now()) => Math.max(0, Math.ceil((s.deadline - (s.paused || now)) / 1000)),
+  pause: (s, now = Date.now()) => ({ ...s, paused: s.paused || now }),
+  resume(s, now = Date.now()) { // moving both ends keeps the break out of the time left and the time used
+    const gap = s.paused ? now - s.paused : 0;
+    return { ...s, start: s.start + gap, deadline: s.deadline + gap, paused: 0 };
+  },
+  valid: (s, qs) => !!s && Number.isFinite(s.start) && s.deadline > s.start && (!s.paused || Number.isFinite(s.paused)) && qs[s.at] !== undefined && !!s.ans && Array.isArray(s.flag)
     && Object.entries(s.ans).every(([id, a]) => { const q = qs.find(x => x.id === id); return q && Array.isArray(a) && a.length <= q.select && a.every(i => q.options[i]); }),
   byDomain: (qs, ans) => Array.from({ length: 8 }, (_, d) => {
     const list = qs.filter(q => q.domain === d + 1);
@@ -33,7 +38,7 @@ if (typeof document !== 'undefined') {
   const save = () => { $('saved').hidden = store.set(form, S); };
 
   function view(id) {
-    for (const v of ['home', 'sit', 'check', 'result']) $(v).hidden = v !== id;
+    for (const v of ['home', 'sit', 'check', 'paused', 'result']) $(v).hidden = v !== id;
     $('bar').hidden = id !== 'sit' && id !== 'check';
     document.body.classList.toggle('testing', id === 'sit' || id === 'check');
     scrollTo(0, 0);
@@ -43,7 +48,7 @@ if (typeof document !== 'undefined') {
     $('forms').innerHTML = Object.keys(D.forms).map(f => {
       const s = store.get(f), n = D.forms[f].length;
       const note = !s ? 'Not started' : s.end ? `Last score ${D.forms[f].filter(q => Core.correct(q, s.ans[q.id])).length} of ${n}`
-        : Core.left(s) ? `In progress, ${mmss(Core.left(s))} left` : 'Time is up, ready to mark';
+        : Core.left(s) ? `${s.paused ? 'Paused' : 'In progress'}, ${mmss(Core.left(s))} left` : 'Time is up, ready to mark';
       return `<button class="form" data-open="${f}"><b>Form ${f}</b><span>${note}</span><i>${!s ? 'Start the 120 minutes' : s.end ? 'See the results' : 'Resume'}</i></button>`;
     }).join('');
     view('home');
@@ -52,10 +57,11 @@ if (typeof document !== 'undefined') {
     form = f; qs = D.forms[f]; S = store.get(f);
     if (!S) { const now = Date.now(); S = { start: now, deadline: now + D.minutes * 60000, at: 0, ans: {}, flag: [], end: 0 }; save(); }
     if (S.end) return results();
+    if (S.paused) { S = Core.resume(S); save(); }
     Core.left(S) ? question() : finish();
   }
   function tick() {
-    if (!S || S.end) return;
+    if (!S || S.end || S.paused) return;
     const s = Core.left(S);
     $('clock').textContent = mmss(s);
     $('clock').classList.toggle('low', s <= 600);
@@ -84,6 +90,13 @@ if (typeof document !== 'undefined') {
     $('where').textContent = 'Review';
     $('left').textContent = `${qs.length - open} answered, ${open} open, ${S.flag.length} flagged. Select a number to go back to it. After you submit, the answers are shown and the sitting is closed.`;
     $('grid2').innerHTML = cells(); $('sure').hidden = true; $('submit').hidden = false;
+  }
+  function pause() {
+    if (!Core.left(S)) return finish();
+    S = Core.pause(S); save();
+    view('paused');
+    $('pausedLeft').textContent = `Form ${form}, question ${S.at + 1} of ${qs.length}. You have ${mmss(Core.left(S))} left, and the clock has stopped.`;
+    $('resume').focus();
   }
   function finish() { if (!S || S.end) return; S.end = Math.min(Date.now(), S.deadline); save(); results(); }
   function results() {
@@ -125,7 +138,7 @@ if (typeof document !== 'undefined') {
     ({
       prev: () => go(S.at - 1),
       next: () => S.at === qs.length - 1 ? check() : go(S.at + 1),
-      review: check, back: () => question(), home1: home, home2: home,
+      review: check, pause, resume: () => open(form), home3: home, back: () => question(), home1: home, home2: home,
       flag() { const id = qs[S.at].id; S.flag = S.flag.includes(id) ? S.flag.filter(x => x !== id) : [...S.flag, id]; save(); question(); },
       submit() { $('submit').hidden = true; $('sure').hidden = false; $('yes').focus(); }, yes: finish, no: check,
       again() { $('again').hidden = true; $('againSure').hidden = false; }, againNo() { $('again').hidden = false; $('againSure').hidden = true; },
@@ -151,6 +164,6 @@ if (typeof document !== 'undefined') {
   $('skills').innerHTML = D.domains.map(d => `<tr><td>${esc(d.name)}</td><td>${d.weight}%</td><td>${d.items}</td><td>${d.skills.map(esc).join('; ')}</td></tr>`).join('');
   setInterval(tick, 1000);
   home();
-  const live = Object.keys(D.forms).find(f => { const s = store.get(f); return s && !s.end; });
-  if (live) open(live); // a reload returns to the open sitting; the clock has kept running
+  const live = Object.keys(D.forms).find(f => { const s = store.get(f); return s && !s.end && !s.paused; });
+  if (live) open(live); // a reload returns to the open sitting; its clock has kept running. A paused one waits on the first screen
 }
